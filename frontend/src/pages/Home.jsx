@@ -1,5 +1,5 @@
-import { Bot, Plus, Settings2, UserRound, Workflow } from "lucide-react";
-import React from "react";
+import { Bot, LogOut, Plus, Settings2, UserRound, Workflow } from "lucide-react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "@/features/auth";
+import { setUserData } from "@/redux/userSlice";
 
 const hideScrollbar =
   "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
@@ -28,8 +30,15 @@ const whiteBtn =
   "rounded-xl border-0 bg-white text-zinc-900 hover:bg-zinc-200 hover:text-zinc-900";
 
 function Home() {
-
+    const [logoutLoading,setLogoutLoading] = useState(false)
     const {userData} = useSelector(state=>state.user)
+    const dispatch = useDispatch()
+    const handleLogout=async ()=>{
+        setLogoutLoading(true)
+        await logout()
+        dispatch(setUserData(null))
+        setLogoutLoading(false)
+    }
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,#2b2f3a_0%,#191b21_55%,#121317_100%)] text-white">
       <div
@@ -78,15 +87,22 @@ function Home() {
 
               <DropdownMenuContent align="end" className={`w-64 ${menuContent}`}>
 
-                
+                <div className="flex items-center gap-3 px-3 py-3">
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">
+                        {userData?.name || "user"}
+                        </p>
+                        <p className="truncate text-xs text-zinc-500">
+                        {userData?.email || "email"}
+                        </p>
+                    </div>
+                </div>
 
                 <DropdownMenuSeparator className={menuSeparator}/>
 
-                <DropdownMenuItem asChild ><Link to={"/agents/new"} className="flex items-center gap-2.5 py-2.5"><Plus/>Create New Agent</Link></DropdownMenuItem>
-
-                <DropdownMenuSeparator className={menuSeparator}/>
-
-                <DropdownMenuItem asChild ><Link to={"/integrations"} className="flex items-center gap-2.5 py-2.5"><Settings2/>Integration</Link></DropdownMenuItem>
+                <DropdownMenuItem onClick={(event)=>{handleLogout()}} className="cursor-pointer gap-2.5 rounded-xl py-2.5 text-red-400 focus:bg-red-500/10 focus:text-red-400">
+                    {logoutLoading ? "Logging out...":<><LogOut size={16}/> Logout</>}
+                </DropdownMenuItem>
                 
               </DropdownMenuContent>
             </DropdownMenu>
