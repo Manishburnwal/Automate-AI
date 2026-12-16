@@ -4,7 +4,7 @@ import { createAgent, deleteAgent, getAgentById, getAllAgents } from "../control
 
 const agentRouter = express.Router()
 
-agentRouter.post("/create",protect,createAgent)
+agentRouter.post("/",protect,createAgent)
 agentRouter.get("/all",protect,getAllAgents)
 agentRouter.get("/:id",protect,getAgentById)
 agentRouter.delete("/:id",protect,deleteAgent)
