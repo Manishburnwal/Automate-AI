@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { getAllAgents } from '@/features/agent'
-import { ArrowLeft, ArrowRight, Bot, Plus, RefreshCcw, Search, Trash, Workflow } from 'lucide-react'
+import { deleteAgent, getAllAgents } from '@/features/agent'
+import { ArrowLeft, Bot, Plus, RefreshCcw, Search, Trash, Workflow } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -39,6 +39,17 @@ function Agents() {
             agent?.knowledgeBase?.toLowerCase()?.includes(query)
         )
     })
+
+    const handleDelete = async (id)=>{
+        try {
+            await deleteAgent(id)
+            setAgents((prev)=>{
+                return prev.filter((a)=>a?._id!==id)
+            })
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
 
   return (
@@ -124,7 +135,7 @@ function Agents() {
                                         <div className='grid size-11 place-items-center rounded-xl bg-white text-zinc-900 shadow-[0_8px_24px_rgba(255,255,255,0.1)]'>
                                             <Bot size={22}/>
                                         </div>
-                                        <button className='rounded-lg p-2 text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50'>
+                                        <button onClick={()=>handleDelete(agent?._id)} className='rounded-lg p-2 text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50'>
                                             <Trash size={16}/>
                                         </button>
                                     </div>
