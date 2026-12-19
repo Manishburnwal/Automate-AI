@@ -1,4 +1,4 @@
-import { Bot, ImagePlus, LogOut, Plus, Settings2, UserRound, Workflow } from "lucide-react";
+import { Bot, Check, ChevronDown, ImagePlus, LogOut, Plus, Settings2, UserRound, Workflow } from "lucide-react";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { logout } from "@/features/auth";
 import { setUserData } from "@/redux/userSlice";
 import { Textarea } from "@/components/ui/textarea";
+import { setSelectedAgent } from "@/redux/agentSlice";
 
 const hideScrollbar =
   "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
@@ -43,6 +44,7 @@ function Home() {
         },
     ])
     const {userData} = useSelector(state=>state.user)
+    const {agents, selectedAgent} = useSelector(state=>state.agent)
     const dispatch = useDispatch()
     const handleLogout=async ()=>{
         setLogoutLoading(true)
@@ -177,8 +179,43 @@ function Home() {
 
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        
+                                        <Button
+                                        type="button"
+                                        variant="ghost"
+                                        className="h-8 max-w-48 gap-2 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 text-xs text-zinc-300 hover:bg-white/10 hover:text-white"
+                                        >
+                                            <Bot size={14} className="shrink-0"/> <span className="truncate">{selectedAgent || "Agent Not Selected"}</span>
+                                            <ChevronDown size={14}/>
+                                        </Button>
                                     </DropdownMenuTrigger>
+
+                                    <DropdownMenuContent align="start" side="top" className={`mb-2 w-60 ${menuContent}`}>
+
+                                        {!agents && <DropdownMenuItem className={menuItem}>No Agent Found</DropdownMenuItem>}
+
+                                        {
+                                            agents?.map((agent,index)=>(
+                                                <DropdownMenuItem key={index}
+                                                onClick={(e)=>{e.preventDefault(); dispatch(setSelectedAgent(agent.name))}}
+                                                className={`cursor-pointer gap-2 ${menuItem}`}>
+                                                    <Bot size={15} className="shrink-0 text-violet-300"/>
+                                                    <span className="truncate">{agent?.name}</span>
+                                                    {selectedAgent===agent?.name && <Check className="ml-auto text-xs text-violet-300"/>}
+                                                    
+                                                </DropdownMenuItem>
+                                            ))
+                                        }
+
+                                        <DropdownMenuSeparator className={`${menuSeparator}`}/>
+
+                                        <DropdownMenuItem asChild className={menuItem}>
+                                            <Link to={"/agents/new"} className="flex items-center gap-2">
+                                                <Plus size={15}/> Create New Agent
+                                            </Link>
+
+                                        </DropdownMenuItem>
+
+                                    </DropdownMenuContent>
                                 </DropdownMenu>
                             </div>
                         </div>

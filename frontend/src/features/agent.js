@@ -6,6 +6,7 @@ export const createAgent = async ({name,knowledgeBase,instructions,tools})=>{
         return data
     } catch (error) {
         console.log(error)
+        return error
     }
 }
 

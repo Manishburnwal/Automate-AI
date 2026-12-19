@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { deleteAgent, getAllAgents } from '@/features/agent'
-import { setAgents, setAgentsLoading, setDelete } from '@/redux/agentSlice'
+import { setAgents, setAgentsLoading, setDelete, setSelectedAgent } from '@/redux/agentSlice'
 import { ArrowLeft, Bot, Plus, RefreshCcw, Search, Trash, Workflow } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -155,7 +155,7 @@ function Agents() {
                                         <span className='text-xs text-zinc-600'>
                                             My Agents
                                         </span>
-                                        <Button onClick asChild variant='ghost' size='sm' className="h-8 gap-1.5 rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white">
+                                        <Button onClick={()=>dispatch(setSelectedAgent(agent.name))} asChild variant='ghost' size='sm' className="h-8 gap-1.5 rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white">
                                             <Link to="/" className='inline-flex items-center gap-1.5'>
                                                 <span>Use agent</span>
                                                 <ArrowLeft size={16} className='rotate-180 shrink-0'/>
