@@ -12,7 +12,7 @@ const server = new McpServer({
 const main=async ()=>{
     const transport = new StdioServerTransport()
     await server.connect(transport)
-    console.log("mcp server connected")
+    console.log("mcp server started successfully")
 }
 
 main().catch((error)=>{
