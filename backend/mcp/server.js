@@ -1,8 +1,17 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { z } from "zod";
 import dotenv from "dotenv"
-dotenv.config()
+import path from "node:path";
+import {fileURLToPath} from "node:url"
+
+const _fileName = fileURLToPath(import.meta.url)
+const dirName = path.dirname(_fileName)
+
+dotenv.config({
+    path:path.resolve(dirName,"../.env")
+})
+
+import { z } from "zod";
 import { TavilySearch } from "@langchain/tavily";
 
 const server = new McpServer({
@@ -10,9 +19,16 @@ const server = new McpServer({
     version: "1.0.0",
 });
 
+if(!process.env.TAVILY_API_KEY){
+    throw new Error(
+        "TAVILY_API_KEY missing. Check the backend .env path."
+    );
+}
+
 const tavilySearch = new TavilySearch({
     maxResults: 5,
-    topic: "general"
+    topic: "general",
+    tavilyApiKey:process.env.TAVILY_API_KEY
 });
 
 server.registerTool(
@@ -32,7 +48,7 @@ server.registerTool(
                 content:[
                     {
                         type:"text",
-                        text:result
+                        text:JSON.stringify(result)
                     }
                 ]
             }

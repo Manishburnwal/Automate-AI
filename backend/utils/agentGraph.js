@@ -22,7 +22,7 @@ const checkpointer = new MongoDBSaver({ client, dbName: "langgraph" });
 export const createAgentGraph = async(agent,userId)=>{
 
     const mcpTools = await getMcpTools()
-    console.log(mcpTools.map((tool)=>tool.name))
+    console.log("mcpTools",mcpTools)
     const llmWithTools = llm.bindTools(mcpTools)
 
     const currentDateTime = new Intl.DateTimeFormat("en-IN",{
@@ -118,9 +118,17 @@ export const createAgentGraph = async(agent,userId)=>{
     - Ask questions only when essential information is missing.
     `;
 
+    const approvalTools = new Set([
+        "send_email",
+        "create_calendar_event",
+        "publish_instagram_image",
+    ])
+
     const chatNode = async (state)=>{
+        const recentMessages = state.messages.slice(-4)
         const response = await llmWithTools.invoke([
-            new SystemMessage()
+            new SystemMessage(systemPrompt),
+            ...recentMessages
         ])
 
         return {
@@ -134,8 +142,18 @@ export const createAgentGraph = async(agent,userId)=>{
 
     }
 
-    const routeAfterChat=()=>{
+    const routeAfterChat=(state)=>{
+        const messages = state.messages || []
+        console.log("state messages", messages)
+        const lastMessage = messages[messages.length-1]
+        if(!lastMessage.tool_calls?.length){
+            return "__end__"
+        }
 
+        const requiresApproval = lastMessage?.tool_calls?.some((call)=>(
+            approvalTools.has(call.name)
+        ))
+        return requiresApproval ? "actionApprovalNode" : "tools"
     }
 
     const routerAfterApproval=()=>{
