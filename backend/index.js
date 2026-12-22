@@ -7,7 +7,6 @@ import cookieParser from "cookie-parser"
 import authRouter from "./routes/auth.route.js"
 import agentRouter from "./routes/agent.route.js"
 import chatRouter from "./routes/chat.route.js"
-import { getMcpTools } from "./mcp/langgraph-mcp.js"
 
 const app = express()
 
@@ -24,7 +23,6 @@ app.use(cookieParser())
 app.use("/api/auth",authRouter)
 app.use("/api/agent",agentRouter)
 app.use("/api/chat",chatRouter)
-getMcpTools()
 
 app.listen(port,()=>{
     connectDb()
